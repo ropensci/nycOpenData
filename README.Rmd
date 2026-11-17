@@ -18,6 +18,8 @@ Status:Active](https://www.repostatus.org/badges/latest/active.svg)](https://www
 [![R-CMD-check](https://github.com/ropensci/nycOpenData/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/ropensci/nycOpenData/actions/workflows/R-CMD-check.yaml)
 [![Status at rOpenSci Software Peer
 Review](https://badges.ropensci.org/750_status.svg)](https://github.com/ropensci/software-review/issues/750)
+[![Published in
+JOSS](https://img.shields.io/badge/Published%20in-JOSS-blue)](https://doi.org/10.21105/joss.11339)
 
 `nycOpenData` provides a lightweight R interface to the [NYC Open
 Data](https://opendata.cityofnewyork.us/) Socrata API.

@@ -1,13 +1,6 @@
----
-
-editor_options: 
-  markdown: 
-    wrap: 72
----
-
 # nycOpenData <img src="man/figures/nycOpenData_hex.png" alt="nycOpenData logo" width="72" align="right"/>
 
-[![CRAN status](https://www.r-pkg.org/badges/version/nycOpenData)](https://CRAN.R-project.org/package=nycOpenData) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/nycOpenData?color=blue)](https://r-pkg.org/pkg/nycOpenData) [![DOI](https://joss.theoj.org/papers/10.21105/joss.11339/status.svg)](https://doi.org/10.21105/joss.11339) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html) [![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active) [![R-bloggers](https://img.shields.io/badge/Featured%20on-R--bloggers-orange)](https://www.r-bloggers.com/2026/01/nycopendata-a-unified-r-interface-to-nyc-open-data-apis/) [![R Weekly](https://img.shields.io/badge/Featured%20on-R%20Weekly-blue)](https://rweekly.org/#RintheRealWorld) [![R-CMD-check](https://github.com/ropensci/nycOpenData/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/ropensci/nycOpenData/actions/workflows/R-CMD-check.yaml) [![Status at rOpenSci Software Peer Review](https://badges.ropensci.org/750_status.svg)](https://github.com/ropensci/software-review/issues/750)
+[![CRAN status](https://www.r-pkg.org/badges/version/nycOpenData)](https://CRAN.R-project.org/package=nycOpenData) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/nycOpenData?color=blue)](https://r-pkg.org/pkg/nycOpenData) [![DOI](https://joss.theoj.org/papers/10.21105/joss.11339/status.svg)](https://doi.org/10.21105/joss.11339) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html) [![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active) [![R-bloggers](https://img.shields.io/badge/Featured%20on-R--bloggers-orange)](https://www.r-bloggers.com/2026/01/nycopendata-a-unified-r-interface-to-nyc-open-data-apis/) [![R Weekly](https://img.shields.io/badge/Featured%20on-R%20Weekly-blue)](https://rweekly.org/#RintheRealWorld) [![R-CMD-check](https://github.com/ropensci/nycOpenData/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/ropensci/nycOpenData/actions/workflows/R-CMD-check.yaml) [![Status at rOpenSci Software Peer Review](https://badges.ropensci.org/750_status.svg)](https://github.com/ropensci/software-review/issues/750) [![Published in JOSS](https://img.shields.io/badge/Published%20in-JOSS-blue)](https://doi.org/10.21105/joss.11339)
 
 `nycOpenData` provides a lightweight R interface to the [NYC Open Data](https://opendata.cityofnewyork.us/) Socrata API.
 
