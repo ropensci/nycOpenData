@@ -16,7 +16,7 @@ affiliations:
   - name: "The Open Data Lab, United States"
     index: 1
 date: "07 July 2026"
-bibliography: "paper.bib"
+bibliography: paper.bib
 ---
 
 # Summary
