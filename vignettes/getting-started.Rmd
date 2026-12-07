@@ -96,6 +96,8 @@ In general:
 
 Together, these functions allow users to either quickly access the datasets or flexibly query any dataset available on the NYC Open Data portal.
 
+Live queries can return different records on later runs, even with the same filters. For a reproducible report, record the dataset UID, filters, ordering, retrieval time, and package version, and save a copy of the returned data. For example, a [documented 311 snapshot replay](https://spreadsheettoapp.ai/case-studies/nyc-311-street-sign-report#november-source-snapshots) records two raw Socrata captures on December 2, 2026: one contained 1,526 matching records, and a later CSV/JSON pair contained 1,445. Both paired responses reported `x-soda2-data-out-of-date: true`. The example uses raw API responses, not `nycOpenData` output.
+
 ## Real World Example
 
 NYC has a population of almost 8.5 million people, and while there are a lot of people taking public transportation, there are still many drivers. Unfortunately, there are sometimes crashes that take place, and all collision data are contained in the dataset, [found here](https://data.cityofnewyork.us/Public-Safety/Motor-Vehicle-Collisions-Crashes/h9gi-nx95/about_data). In R, the `nycOpenData` package can be used to pull this data directly.
