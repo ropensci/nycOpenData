@@ -8,15 +8,12 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
+```{r setup, include=FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>"
 )
-```
 
-```{r setup}
-knitr::opts_chunk$set(warning = FALSE, message = FALSE)
 library(nycOpenData)
 library(ggplot2)
 library(dplyr)
@@ -24,7 +21,7 @@ library(dplyr)
 
 ## Introduction
 
-Welcome to the `nycOpenData` package, a R package dedicated to helping R users connect to the [NYC Open Data Portal](https://opendata.cityofnewyork.us/)!
+Welcome to the `nycOpenData` package, an R package dedicated to helping R users connect to the [NYC Open Data Portal](https://opendata.cityofnewyork.us/)!
 
 The `nycOpenData` package provides a streamlined interface for accessing New York City's vast open data resources. It connects directly to the NYC Open Data Portal, helping users bridge the gap between raw city APIs and tidy data analysis. It does this in two ways:
 
@@ -34,7 +31,7 @@ The primary way to pull data in this package is the `nyc_pull_dataset()` functio
 
 The first step would be to call the `nyc_list_datasets()` to see what datasets are in the list and available to use in the `nyc_pull_dataset()` function. This provides information about datasets available through the live NYC Open Data catalog used by the package.
 
-```{r nyc-list-datasets}
+```{r nyc-list-datasets, eval=FALSE}
 catalog <- nyc_list_datasets()
 
 catalog |>
@@ -44,9 +41,9 @@ catalog |>
 
 The output includes columns such as the dataset title, description, and link to the source. The most important pieces are the key **and** uid. You need **either** in order to use the `nyc_pull_dataset()` function. You can put **either** the key value or uid value into the `dataset =` filter inside of `nyc_pull_dataset()`.
 
-For instance, if we want to pull the the dataset `Motor Vehicle Collisions - Crashes`, we can use either of the methods below:
+For instance, if we want to pull the dataset `Motor Vehicle Collisions - Crashes`, we can use either of the methods below:
 
-```{r nyc-311-pull}
+```{r nyc-311-pull, eval=FALSE}
 nyc_motor_vehicle_collisions_data <- nyc_pull_dataset(
   dataset = "h9gi-nx95", limit = 2)
 
@@ -77,14 +74,16 @@ Here are the steps to get it:
 2. Click on "Export" (next to the actions button on the right hand side).
 3. Click on "API Endpoint".
 4. Click on "SODA2" for "Version".
-4. Copy the API Endpoint.
+5. Copy the API Endpoint.
 
 Below is an example of how to use the `nyc_any_dataset()` once the API endpoint has been discovered, that will pull the same data as the `nyc_pull_dataset()` example:
 
-```{text}
-nyc_motor_vehicle_collisions_data <- nyc_any_dataset(json_link = "https://data.cityofnewyork.us/resource/h9gi-nx95.json", limit = 2)
+```text
+nyc_motor_vehicle_collisions_data <- nyc_any_dataset(
+  json_link = "https://data.cityofnewyork.us/resource/h9gi-nx95.json",
+  limit = 2
+)
 ```
-
 ### Rule of Thumb
 
 While both functions provide access to NYC Open Data, they serve slightly different purposes.
@@ -102,9 +101,9 @@ NYC has a population of almost 8.5 million people, and while there are a lot of 
 
 By using the `nyc_pull_dataset()` function, we can gather recent motor vehicle collision records from New York City and filter based on any columns available in the dataset.
 
-Let's take an example of the last 2 requests from the borough Brooklyn. The `nyc_pull_dataset()` function can filter based off any of the columns in the dataset. To filter, we add `filters = list()` and put whatever filters we would like inside. From our `colnames` call before, we know that there is a column called "borough" which we can use to accomplish this.
+Let's retrieve two collision records from Brooklyn. The `nyc_pull_dataset()` function can filter based on any of the available columns in the dataset. To filter, we use `filters = list()` and specify the columns and values we would like to include. In this example, we use the borough column to retrieve records from Brooklyn.
 
-```{r filter-brooklyn}
+```{r filter-brooklyn, eval=FALSE}
 
 brooklyn_collisions <- nyc_pull_dataset(dataset = "h9gi-nx95",limit = 2, timeout_sec = 90, filters = list(borough = "BROOKLYN"))
 brooklyn_collisions
@@ -116,17 +115,34 @@ brooklyn_collisions |>
 
 Success! From calling the `brooklyn_collisions` dataset we see there are only 2 rows of data, and from the `distinct()` call we see the only borough featured in our dataset is BROOKLYN.
 
-One of the strongest qualities this function has is its ability to filter based off of multiple columns. Let's put everything together and get a dataset of the last *50* collisions in Brooklyn involving a Sedan.
+One of the strongest qualities of this function is its ability to filter
+based on multiple columns. Let's put everything together and retrieve
+50 collisions in Brooklyn involving a Sedan.
 
-```{r filter-brooklyn-nypd}
-# Creating the dataset
-brooklyn_sedan <- nyc_pull_dataset("h9gi-nx95", limit = 50, timeout_sec = 90, filters = list(vehicle_type_code1 = "Sedan", borough = "BROOKLYN"))
+```{r filter-brooklyn-sedan, eval=FALSE}
+brooklyn_sedan <- nyc_pull_dataset(
+  dataset = "h9gi-nx95",
+  limit = 50,
+  timeout_sec = 90,
+  filters = list(
+    vehicle_type_code1 = "Sedan",
+    borough = "BROOKLYN"
+  )
+)
+```
 
-# Calling head of our new dataset
+To ensure reproducibility, the following analysis uses a
+previously retrieved snapshot of NYC Open Data. Users can
+execute the API request above to retrieve current data.
+
+```{r load-example-data, include=FALSE}
+brooklyn_sedan <- readRDS("data/brooklyn_sedan.rds")
+```
+
+```{r inspect-brooklyn-sedan}
 brooklyn_sedan |>
   slice_head(n = 6)
 
-# Quick check to make sure our filtering worked
 brooklyn_sedan |>
   summarize(rows = n())
 
@@ -137,7 +153,7 @@ brooklyn_sedan |>
   distinct(borough)
 ```
 
-We successfully created a dataset containing the 50 most recent Brooklyn collisions involving a Sedan.
+The snapshot contains 50 Brooklyn collisions involving a Sedan.
 
 Advanced users may also provide raw SoQL queries through the `where` argument in `nyc_pull_dataset()`.
 
@@ -158,7 +174,7 @@ brooklyn_sedan |>
   geom_col(fill = "steelblue") +
   theme_minimal() +
   labs(
-    title = "Top 50 Collisions in Brooklyn Involving a Sedan",
+    title = "50 Collisions in Brooklyn Involving a Sedan",
     x = "Number of Collisions",
     y = "Contributing Factor"
   )
@@ -178,4 +194,4 @@ As demonstrated in this vignette, the package provides a seamless workflow for t
 
 If you use this package for research or educational purposes, please cite it as follows:
 
-Martinez C (2026). nycOpenData: Convenient Access to NYC Open Data API Endpoints. R package version 0.2.3, <https://github.com/ropensci/nycOpenData>.
+Martinez C (2026). nycOpenData: Convenient Access to NYC Open Data API Endpoints. R package version 0.2.4, <https://github.com/ropensci/nycOpenData>.
