@@ -105,15 +105,29 @@
 }
 
 .nyc_validate_timeout <- function(timeout_sec) {
+
   if (length(timeout_sec) != 1 || is.na(timeout_sec)) {
-    .nyc_abort("`timeout_sec` must be a single, non-missing numeric value.")
+    .nyc_abort(
+      "`timeout_sec` must be a single, non-missing numeric value."
+    )
   }
+
   if (!is.numeric(timeout_sec)) {
-    .nyc_abort("`timeout_sec` must be a single numeric value.")
+    .nyc_abort(
+      "`timeout_sec` must be a single numeric value."
+    )
   }
+
+  if (!is.finite(timeout_sec)) {
+    .nyc_abort(
+      "`timeout_sec` must be finite."
+    )
+  }
+
   if (timeout_sec <= 0) {
     .nyc_abort("`timeout_sec` must be > 0.")
   }
+
   timeout_sec
 }
 
@@ -198,15 +212,13 @@
 }
 
 .nyc_get_json <- function(endpoint, query, timeout_sec = 30) {
-  if (!curl::has_internet()) {
-    stop(
-      "No internet connection detected. This function requires access to data.cityofnewyork.us.",
-      call. = FALSE
-    )
-  }
 
   resp <- tryCatch(
-    httr::GET(endpoint, query = query, httr::timeout(timeout_sec)),
+    httr::GET(
+      endpoint,
+      query = query,
+      httr::timeout(timeout_sec)
+    ),
     error = function(e) {
       stop(
         paste0(
@@ -220,7 +232,9 @@
   )
 
   if (httr::http_error(resp)) {
+
     status <- httr::status_code(resp)
+
     body_txt <- tryCatch(
       httr::content(resp, as = "text", encoding = "UTF-8"),
       error = function(e) ""
@@ -228,15 +242,25 @@
 
     stop(
       paste0(
-        "NYC Open Data request failed with HTTP status ", status, ".\n",
+        "NYC Open Data request failed with HTTP status ",
+        status, ".\n",
         "Try again later, or verify your filters.\n\n",
-        if (nzchar(body_txt)) paste0("Response: ", substr(body_txt, 1, 500)) else ""
+        if (nzchar(body_txt)) {
+          paste0("Response: ", substr(body_txt, 1, 500))
+        } else {
+          ""
+        }
       ),
       call. = FALSE
     )
   }
 
-  txt <- httr::content(resp, as = "text", encoding = "UTF-8")
+  txt <- httr::content(
+    resp,
+    as = "text",
+    encoding = "UTF-8"
+  )
+
   jsonlite::fromJSON(txt, flatten = TRUE)
 }
 

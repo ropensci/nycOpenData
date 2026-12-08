@@ -22,7 +22,7 @@ test_that("nyc_any_dataset returns a tibble, respects limits, and supports postp
     if (ncol(base) > 0 && ncol(raw_names) > 0) {
       expect_false(identical(names(base), names(raw_names)))
     }
-  })
+  }, record = "none")
 })
 
 test_that("nyc_any_dataset input validation errors", {

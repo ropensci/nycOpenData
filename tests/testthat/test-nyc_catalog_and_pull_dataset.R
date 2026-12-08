@@ -9,7 +9,7 @@ test_that("nyc_list_datasets returns a catalog tibble with expected columns", {
     expect_s3_class(cat, "tbl_df")
     expect_gte(nrow(cat), 1)
     expect_true(all(c("key", "uid", "name") %in% names(cat)))
-  })
+  }, record = "none")
 })
 
 test_that("nyc_pull_dataset returns a tibble, respects limits, supports filters + date/from/to", {
@@ -95,7 +95,7 @@ test_that("nyc_pull_dataset returns a tibble, respects limits, supports filters 
     expect_s3_class(d4, "tbl_df")
     expect_gte(nrow(d4), 0)
     expect_lte(nrow(d4), 2)
-  })
+  }, record = "none")
 })
 
 test_that("nyc_pull_dataset supports lookup by generated key as well as UID", {
@@ -121,7 +121,7 @@ test_that("nyc_pull_dataset supports lookup by generated key as well as UID", {
 
     expect_s3_class(out, "tbl_df")
     expect_lte(nrow(out), 2)
-  })
+  }, record = "none")
 })
 
 test_that("nyc_pull_dataset input validation errors", {
@@ -132,11 +132,6 @@ test_that("nyc_pull_dataset input validation errors", {
   expect_error(
     nyc_pull_dataset(dataset = ""),
     "`dataset` must be"
-  )
-
-  expect_error(
-    nyc_pull_dataset(dataset = "not_a_real_dataset", limit = 1),
-    "Unknown dataset"
   )
 
   expect_error(
@@ -257,7 +252,7 @@ test_that("nyc_pull_dataset supports clean_names/coerce_types toggles", {
     expect_gt(ncol(b), 0)
     expect_gt(ncol(c), 0)
     expect_gt(ncol(d), 0)
-  })
+  }, record = "none")
 })
 
 test_that("nyc_pull_dataset throws internal error if catalog is corrupted", {
@@ -290,6 +285,28 @@ test_that("nyc_pull_dataset errors if multiple matches found", {
       expect_error(
         nyc_pull_dataset("duplicate"),
         "Multiple catalog matches found"
+      )
+    }
+  )
+})
+
+test_that("nyc_pull_dataset errors for unknown datasets", {
+
+  mock_catalog <- tibble::tibble(
+    key = "motor_vehicle_collisions_crashes",
+    uid = "h9gi-nx95",
+    name = "Motor Vehicle Collisions - Crashes"
+  )
+
+  testthat::with_mocked_bindings(
+    .nyc_catalog_tbl = function() mock_catalog,
+    {
+      expect_error(
+        nyc_pull_dataset(
+          dataset = "not_a_real_dataset",
+          limit = 1
+        ),
+        "Unknown dataset"
       )
     }
   )

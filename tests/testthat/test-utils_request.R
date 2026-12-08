@@ -55,3 +55,60 @@ test_that(".nyc_build_date_where throws errors on conflicting args", {
   # Trigger the NULL date_field branch
   expect_null(builder(NA_character_, date = "2025-01-01"))
 })
+
+test_that("API service outages produce informative errors", {
+
+  testthat::skip_if_not_installed("webmockr")
+
+  webmockr::enable()
+  on.exit(webmockr::disable(), add = TRUE)
+
+  endpoint <- "https://data.cityofnewyork.us/resource/test-1234.json"
+
+  stub <- webmockr::stub_request("get", endpoint)
+
+  webmockr::to_return(
+    stub,
+    status = 503,
+    body = "Service Unavailable"
+  )
+
+  expect_error(
+    nycOpenData:::.nyc_get_json(
+      endpoint = endpoint,
+      query = list()
+    ),
+    "HTTP status 503"
+  )
+})
+
+test_that("Network failures produce informative errors", {
+
+  testthat::local_mocked_bindings(
+    GET = function(...) {
+      stop("Could not resolve host")
+    },
+    .package = "httr"
+  )
+
+  expect_error(
+    nycOpenData:::.nyc_get_json(
+      endpoint = "https://data.cityofnewyork.us/resource/test-1234.json",
+      query = list()
+    ),
+    "NYC Open Data request failed"
+  )
+})
+
+test_that("Infinite timeout values are rejected", {
+
+  expect_error(
+    nycOpenData:::.nyc_validate_timeout(Inf),
+    "must be finite"
+  )
+
+  expect_error(
+    nycOpenData:::.nyc_validate_timeout(-Inf),
+    "must be finite"
+  )
+})

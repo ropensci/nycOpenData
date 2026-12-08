@@ -124,16 +124,70 @@ nyc_pull_dataset <- function(dataset,
                              clean_names = TRUE,
                              coerce_types = TRUE) {
 
-  # dataset validation
-  if (!is.character(dataset) || length(dataset) != 1 || is.na(dataset) || !nzchar(dataset)) {
-    stop("`dataset` must be a single, non-missing character value.", call. = FALSE)
+  # Dataset validation
+  if (!is.character(dataset) || length(dataset) != 1 ||
+      is.na(dataset) || !nzchar(dataset)) {
+    stop(
+      "`dataset` must be a single, non-missing character value.",
+      call. = FALSE
+    )
   }
 
+  # Validate arguments before making any API requests
+  limit <- .nyc_validate_limit(limit)
+  timeout_sec <- .nyc_validate_timeout(timeout_sec)
+  filters <- .nyc_validate_filters(filters)
+
+  # Require date_field if user supplies date filters
+  if ((!is.null(date) || !is.null(from) || !is.null(to)) &&
+      (is.null(date_field) || !is.character(date_field) ||
+       length(date_field) != 1 || is.na(date_field) ||
+       !nzchar(date_field))) {
+    .nyc_abort(
+      "If `date`, `from`, or `to` are supplied, you must also provide a single non-empty `date_field`."
+    )
+  }
+
+  date_where <- .nyc_build_date_where(
+    date_field = date_field,
+    date = date,
+    from = from,
+    to = to
+  )
+
+  # Validate raw query arguments before retrieving the catalog
+  if (!is.null(order)) {
+    if (!is.character(order) || length(order) != 1 ||
+        is.na(order) || !nzchar(order)) {
+      .nyc_abort(
+        "`order` must be a single non-empty character string."
+      )
+    }
+  }
+
+  .nyc_add_where(list(), where)
+  .nyc_add_filters(list(), filters)
+
+  where_final <- where
+
+  if (!is.null(date_where)) {
+    if (is.null(where_final) || length(where_final) == 0 ||
+        !nzchar(where_final)) {
+      where_final <- date_where
+    } else {
+      where_final <- paste0(
+        "(", where_final, ") AND (", date_where, ")"
+      )
+    }
+  }
+
+  # Retrieve catalog only after local validation
   cat_tbl <- .nyc_catalog_tbl()
 
-  # sanity checks on required columns
+  # Sanity checks on required columns
   req <- c("key", "uid")
   missing_req <- setdiff(req, names(cat_tbl))
+
   if (length(missing_req) > 0) {
     stop(
       paste0(
@@ -145,7 +199,11 @@ nyc_pull_dataset <- function(dataset,
     )
   }
 
-  row <- cat_tbl[cat_tbl$key == dataset | cat_tbl$uid == dataset, , drop = FALSE]
+  row <- cat_tbl[
+    cat_tbl$key == dataset | cat_tbl$uid == dataset,
+    ,
+    drop = FALSE
+  ]
 
   if (nrow(row) == 0) {
     stop(
@@ -168,30 +226,6 @@ nyc_pull_dataset <- function(dataset,
   }
 
   uid <- row$uid[[1]]
-
-  # require date_field if user supplies date filters
-  if ((!is.null(date) || !is.null(from) || !is.null(to)) &&
-      (is.null(date_field) || !is.character(date_field) || length(date_field) != 1 || !nzchar(date_field))) {
-    .nyc_abort(
-      "If `date`, `from`, or `to` are supplied, you must also provide a single non-empty `date_field`."
-    )
-  }
-
-  date_where <- .nyc_build_date_where(
-    date_field = date_field,
-    date = date,
-    from = from,
-    to = to
-  )
-
-  where_final <- where
-  if (!is.null(date_where)) {
-    if (is.null(where_final) || !nzchar(where_final)) {
-      where_final <- date_where
-    } else {
-      where_final <- paste0("(", where_final, ") AND (", date_where, ")")
-    }
-  }
 
   .nyc_dataset_request(
     dataset_id = uid,

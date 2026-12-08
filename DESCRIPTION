@@ -1,11 +1,11 @@
 Package: nycOpenData
 Type: Package
 Title: A Lightweight Interface to NYC Open Data APIs
-Version: 0.2.3
-Authors@R: 
+Version: 0.2.4
+Authors@R:
     c(
-      person("Christian", "Martinez", 
-             email = "c.martinez0@outlook.com", 
+      person("Christian", "Martinez",
+             email = "c.martinez0@outlook.com",
              role = c("aut", "cre"),
              comment = c(
                GitHub = "martinezc1",
@@ -14,13 +14,13 @@ Authors@R:
       person("Crystal", "Adote",
              role = "ctb",
              comment = c(GitHub = "crystalna20")),
-      person("Jonah", "Dratfield", 
+      person("Jonah", "Dratfield",
              role = "ctb",
              comment = c(GitHub = "jdratfield38")),
       person("Joyce", "Escatel-Flores",
              role = "ctb",
              comment = c(GitHub = "JoyceEscatel")),
-      person("Rob", "Hutto", 
+      person("Rob", "Hutto",
              role = "ctb",
              comment = c(GitHub = "robhutto")),
       person("Isley", "Jean-Pierre",
@@ -47,13 +47,11 @@ Description: Provides a unified set of helper functions to access datasets
     school safety, environmental data, event permitting, and additional citywide datasets.
 License: MIT + file LICENSE
 Encoding: UTF-8
-RoxygenNote: 7.3.3
 Imports: 
     httr,
     jsonlite,
     tibble,
     janitor,
-    curl,
     dplyr,
     rlang
 Suggests:
@@ -63,6 +61,7 @@ Suggests:
     scales,
     testthat (>= 3.0.0),
     tidyr,
+    curl,
     vcr (>= 0.6.0),
     webmockr
 URL: https://docs.ropensci.org/nycOpenData/, https://github.com/ropensci/nycOpenData
@@ -70,4 +69,5 @@ BugReports: https://github.com/ropensci/nycOpenData/issues
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Depends: 
-    R (>= 3.5)
+    R (>= 4.1.0)
+Config/roxygen2/version: 8.1.2
